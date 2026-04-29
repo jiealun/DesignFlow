@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DesignFlow — 设计需求排期平台</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+</head>
+<body>
+  <div id="app">
+    <nav class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">
+          <div class="logo-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+              <path d="M12 2L2 7L12 12L22 7L12 2Z" fill="url(#g1)" opacity="0.9"/>
+              <path d="M2 17L12 22L22 17" stroke="url(#g2)" stroke-width="2" stroke-linecap="round"/>
+              <path d="M2 12L12 17L22 12" stroke="url(#g3)" stroke-width="2" stroke-linecap="round"/>
+              <defs>
+                <linearGradient id="g1" x1="2" y1="2" x2="22" y2="12"><stop stop-color="#6366f1"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient>
+                <linearGradient id="g2" x1="2" y1="17" x2="22" y2="22"><stop stop-color="#8b5cf6"/><stop offset="1" stop-color="#a78bfa"/></linearGradient>
+                <linearGradient id="g3" x1="2" y1="12" x2="22" y2="17"><stop stop-color="#7c3aed"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <span class="logo-text">DesignFlow</span>
+        </div>
+      </div>
+      <div class="sidebar-nav">
+        <div class="nav-section">
+          <span class="nav-section-title">工作台</span>
+          <a href="#" class="nav-item active" data-page="dashboard">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+            <span>总览</span>
+          </a>
+          <a href="#" class="nav-item" data-page="gantt">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <span>排期表</span>
+            <span class="nav-badge" id="poolBadge">0</span>
+          </a>
+          <a href="#" class="nav-item" data-page="flow">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 12H18L15 21L9 3L6 12H2"/></svg>
+            <span>流程说明</span>
+          </a>
+        </div>
+      </div>
+      <div class="sidebar-footer">
+        <div class="user-role-switch">
+          <span class="role-label">当前身份</span>
+          <div class="role-toggle">
+            <button class="role-btn active" data-role="designer">设计师</button>
+            <button class="role-btn" data-role="requester">需求方</button>
+          </div>
+        </div>
+      </div>
+    </nav>
+    <main class="main-content">
+      <header class="top-bar">
+        <div class="top-bar-left">
+          <button class="menu-toggle" id="menuToggle">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <h1 class="page-title" id="pageTitle">总览</h1>
+        </div>
+        <div class="top-bar-right">
+          <div class="user-avatar" id="currentUser"><span>设</span></div>
+        </div>
+      </header>
+      <div class="page-container" id="pageContainer"></div>
+    </main>
+  </div>
+
+  <!-- Right side detail panel -->
+  <div class="side-panel-overlay" id="sidePanelOverlay">
+    <div class="side-panel" id="sidePanel">
+      <div class="side-panel-header">
+        <span class="side-panel-title" id="sidePanelTitle">需求详情</span>
+        <button class="side-panel-close" id="sidePanelClose">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="side-panel-body" id="sidePanelBody"></div>
+    </div>
+  </div>
+
+  <!-- Submit modal -->
+  <div class="modal-overlay" id="submitOverlay">
+    <div class="modal">
+      <div class="modal-header">
+        <span class="modal-title">📝 提交新需求</span>
+        <button class="modal-close" id="submitClose">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" id="submitBody"></div>
+    </div>
+  </div>
+
+  <div class="gantt-tooltip" id="ganttTooltip"></div>
+  <div class="toast-container" id="toastContainer"></div>
+  <script src="supabase.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
